@@ -122,11 +122,29 @@ class UIController:
         durationMs = self.recorder.stopMeasurement()
         print(f"Зафіксована тривалість: {durationMs} мс")
 
+        existing_records = series.getRecords()
+        default_index = max((record.index for record in existing_records), default=0) + 1
+
         while True:
-            index = self._readInteger("Індекс Record: ", minimum=1)
-            if any(record.index == index for record in series.getRecords()):
+            raw_index = input(f"Індекс Record [{default_index}]: ").strip()
+            if not raw_index:
+                index = default_index
+                break
+
+            try:
+                index = int(raw_index)
+            except ValueError:
+                print("Введіть ціле число або залиште поле порожнім для автоіндексу.")
+                continue
+
+            if index < 1:
+                print("Значення має бути не меншим за 1.")
+                continue
+
+            if any(record.index == index for record in existing_records):
                 print("Такий індекс уже існує в цій Series. Введіть інший.")
                 continue
+
             break
 
         label = input("Позначка (порожнє значення = GENERAL): ").strip() or "GENERAL"
@@ -235,7 +253,7 @@ class UIController:
     def _printSeries(profile: Profile) -> None:
         print(f"\nSeries у Profile '{profile.name}':")
         for number, series in enumerate(profile.series, start=1):
-            print(f"  {number}. {series.name} ({len(series.records)} замірів)")
+            print(f"  {number}. {series.name} ({len(series.records)} записів)")
 
     @staticmethod
     def _safe_filename(value: str) -> str:
