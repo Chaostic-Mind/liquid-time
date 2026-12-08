@@ -242,9 +242,9 @@ class UIController:
     @staticmethod
     def _printStatistics(statistics: dict) -> None:
         print(f"  Кількість: {statistics['count']}")
-        #if statistics["count"] == 0:
-        #    print("  Дані відсутні.")
-        #    return
+        if statistics["count"] == 0:
+            print("  Дані відсутні.")
+            return
         print(f"  Середнє: {statistics['averageMs']:.2f} мс")
         print(f"  Мінімум: {statistics['minMs']} мс")
         print(f"  Максимум: {statistics['maxMs']} мс")
